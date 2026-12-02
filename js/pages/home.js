@@ -11,6 +11,7 @@ export async function render(app) {
   const daysLeft = daysBetween(Date.now(), examTs);
   const today = store.todayStats();
   const due = store.dueCards();
+  const vdue = store.dueVocab().length, vtotal = store.allVocab().length;
   const sessions = store.listSessions();
   const stats = bankStats();
   const streak = store.streak();
@@ -64,6 +65,10 @@ export async function render(app) {
       <a class="card" href="#/review">
         <h2>⟳ Xem sau ${due.length ? `<span class="pill bad">${due.length} câu đến hạn</span>` : ''}</h2>
         <p class="muted">${due.length ? `Ôn lại ${due.length} câu đã lưu / làm sai. Mất khoảng ${Math.ceil(due.length * 0.75)} phút.` : `Không có câu nào đến hạn. Tổng ${Object.keys(s.srs).length} câu trong lịch ôn.`}</p>
+      </a>
+      <a class="card" href="#/vocab">
+        <h2>🃏 Từ vựng ${vdue ? `<span class="pill bad">${vdue} từ đến hạn</span>` : ''}</h2>
+        <p class="muted">${vtotal ? (vdue ? `Ôn ${vdue} thẻ từ vựng bạn tự thêm.` : `Không có thẻ nào đến hạn. Tổng ${vtotal} thẻ.`) : 'Làm đề sai từ nào thì thêm vào đây để ôn theo lịch.'}</p>
       </a>
       <a class="card" href="#/drill">
         <h2>⚡ Luyện nhanh</h2>

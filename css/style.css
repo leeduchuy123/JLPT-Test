@@ -341,3 +341,24 @@ ruby rt { font-size: .6em; color: var(--muted); }
 .rd-q summary { cursor: pointer; }
 .rd-q ol { margin: .4rem 0 .2rem; }
 .rd-q .rd-ok { color: var(--good); font-weight: 600; }
+
+/* ---------- Từ vựng: flashcard tự thêm ---------- */
+.vc-row2 { display: grid; gap: 0 .75rem; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.vc-in-w { font-size: 1.25rem; }
+.vc-sugg { margin: -.4rem 0 .75rem; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.vc-sugg:empty { display: none; }
+.vc-dup { width: 100%; padding: .4rem .6rem; border-radius: var(--radius-sm); background: var(--warn-soft); color: var(--text); }
+.vc-card { cursor: default; }
+.vc-card[role="button"] { cursor: pointer; }
+.vc-big { font-size: clamp(2.2rem, 9vw, 3.4rem); }
+.vc-type { display: flex; gap: .5rem; max-width: 420px; width: 100%; margin: .5rem auto 0; }
+.vc-type .input { font-size: 1.2rem; text-align: center; }
+.vc-word { font-size: clamp(2rem, 8vw, 3rem); text-align: center; font-weight: 500; line-height: 1.3; }
+.vc-reading { font-size: 1.35rem; text-align: center; color: var(--primary); margin-top: .2rem; }
+.vc-mean { font-size: 1.2rem; text-align: center; margin-top: .6rem; font-weight: 600; }
+.vc-result { text-align: center; font-weight: 600; padding: .35rem .6rem; border-radius: var(--radius-sm); margin-bottom: .75rem; }
+.vc-result.ok { background: var(--good-soft); color: var(--good); }
+.vc-result.bad { background: var(--bad-soft); color: var(--bad); }
+.vc-grades .btn { min-width: 7.5rem; }
+.vc-item .meta .row { margin-top: .2rem; }
+.linkish { border: 0; background: none; padding: 0; color: var(--primary); text-decoration: underline; cursor: pointer; font: inherit; }

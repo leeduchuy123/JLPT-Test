@@ -13,6 +13,7 @@ const pages = {
   '/progress': () => import('./pages/progress.js'),
   '/grammar': () => import('./pages/grammar.js'),
   '/redup': () => import('./pages/redup.js'),
+  '/vocab': () => import('./pages/vocab.js'),
   '/ref': () => import('./pages/ref.js'),
   '/settings': () => import('./pages/settings.js'),
 };
@@ -70,6 +71,8 @@ export function updateNavBadge() {
   if (g) { const m = store.dueGrammar().length; g.textContent = m; g.hidden = m === 0; }
   const w = $('#nav-wdue');
   if (w) { const m = store.dueWords().length; w.textContent = m; w.hidden = m === 0; }
+  const v = $('#nav-vdue');
+  if (v) { const m = store.dueVocab().length; v.textContent = m; v.hidden = m === 0; }
 }
 
 /* ----- footer: trạng thái lưu / đồng bộ ----- */
@@ -103,6 +106,7 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
 document.addEventListener('srs-changed', updateNavBadge);
 document.addEventListener('gcards-changed', updateNavBadge);
 document.addEventListener('wcards-changed', updateNavBadge);
+document.addEventListener('vocab-changed', updateNavBadge);
 document.addEventListener('sync-status', updateFooter);
 document.addEventListener('sync-applied', () => {
   // dữ liệu từ máy khác vừa về: vẽ lại các trang chỉ-xem; trang đang làm bài thì giữ nguyên
