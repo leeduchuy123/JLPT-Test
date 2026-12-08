@@ -2,7 +2,7 @@
    Mọi thay đổi đi qua các hàm ở đây: chúng ghi mốc thời gian (u / updatedAt / meta.*) và đánh dấu mục đã xoá
    (meta.del) để merge.js gộp được khi đồng bộ nhiều thiết bị, rồi báo cho sync.js qua onChange().
 */
-import { todayKey, startOfDay, uid } from './util.js';
+import { todayKey, startOfDay, uid, normJa } from './util.js';
 import * as srs from './srs.js';
 import { normMeta, totals, mergeStates } from './merge.js';
 
@@ -25,6 +25,7 @@ const DEFAULTS = () => ({
   srs: {},       // qid -> card (+ u: lúc sửa cuối)
   gcards: {},    // mã mẫu ngữ pháp -> thẻ SRS (như srs, thêm u)
   wcards: {},    // từ láy (cách đọc) -> thẻ SRS, dùng chung cho N3 và N2
+  vocab: {},     // flashcard từ vựng tự thêm: id -> {w, r, m, ex, note, + trường thẻ SRS, u}
   notes: {},     // qid -> text
   inProgress: {},// sessionId -> session
   study: {},     // học N2: activityId -> {done, c, n, best, at, wrong, u}
@@ -178,6 +179,67 @@ export function dueWords(now = Date.now()) {
   return Object.entries(state.wcards).filter(([, c]) => srs.isDue(c, now)).map(([wid, c]) => ({ wid, ...c })).sort((a, b) => a.due - b.due);
 }
 
+/* ----- flashcard từ vựng (người dùng tự thêm): cùng lịch lặp với srs.js ----- */
+const VFIELDS = ['w', 'r', 'm', 'ex', 'note'];
+const cleanVocab = (f) => Object.fromEntries(VFIELDS.map(k => [k, String(f[k] ?? '').trim()]));
+const sameWord = (a, b) => normJa(a) === normJa(b);
+export const vocabOf = (id) => state.vocab[id] || null;
+export const allVocab = () => Object.entries(state.vocab).map(([id, v]) => ({ id, ...v }));
+/** Từ đã có (cùng mặt chữ, và cùng cách đọc nếu cả hai đều có). */
+export function findVocab(w, r = '') {
+  return allVocab().find(v => sameWord(v.w, w) && (!r || !v.r || sameWord(v.r, r))) || null;
+}
+function putVocab(fields, now) {
+  const f = cleanVocab(fields);
+  if (!f.w) return null;
+  const hit = findVocab(f.w, f.r);
+  if (hit) {
+    const v = state.vocab[hit.id];
+    for (const k of VFIELDS) if (f[k] && !v[k]) v[k] = f[k];
+    // thêm lại một từ đã có = vừa làm sai lại → ôn lại từ đầu, ngay hôm nay
+    if (v.reps > 0) { v.box = 0; v.lapses = (v.lapses || 0) + 1; v.due = startOfDay(now); }
+    v.u = now;
+    return { id: hit.id, existed: true };
+  }
+  const id = 'v' + uid();
+  const { reason, flagged, ...card } = srs.newCard(now, 'vocab'); // eslint-disable-line no-unused-vars
+  state.vocab[id] = { ...f, ...card, u: now };
+  return { id, existed: false };
+}
+/** Thêm một hoặc nhiều từ; trả về [{id, existed}] (bỏ qua dòng không có từ). */
+export function addVocab(list) {
+  const now = Date.now();
+  const out = (Array.isArray(list) ? list : [list]).map(f => putVocab(f, now)).filter(Boolean);
+  if (out.length) commit();
+  return out;
+}
+export function updateVocab(id, fields) {
+  const v = state.vocab[id];
+  if (!v) return;
+  Object.assign(v, cleanVocab({ ...v, ...fields }), { u: Date.now() });
+  commit();
+}
+/** Coi như thẻ mới: về hộp 0, đến hạn ngay hôm nay (giữ số lần quên). */
+export function restartVocab(id) {
+  const v = state.vocab[id];
+  if (!v) return;
+  Object.assign(v, { box: 0, due: startOfDay(), u: Date.now() });
+  commit();
+}
+export function deleteVocab(id) { delete state.vocab[id]; tomb('vocab', id); commit(); }
+export function gradeVocab(id, grade) {
+  const v = state.vocab[id];
+  if (!v) return null;
+  const next = srs.review(v, grade);
+  next.u = Date.now();
+  state.vocab[id] = next;
+  commit();
+  return next;
+}
+export function dueVocab(now = Date.now()) {
+  return allVocab().filter(v => srs.isDue(v, now)).sort((a, b) => a.due - b.due || (b.lapses || 0) - (a.lapses || 0));
+}
+
 /* ----- notes ----- */
 export const noteOf = (qid) => state.notes[qid] || '';
 export function setNote(qid, text) {
@@ -290,6 +352,7 @@ export function summarize(obj) {
     srs: n(obj.srs),
     gcards: n(obj.gcards),
     wcards: n(obj.wcards),
+    vocab: n(obj.vocab),
     notes: n(obj.notes),
     tests: (obj.history || []).length,
     study: n(obj.study),

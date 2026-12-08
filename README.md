@@ -12,6 +12,7 @@ Mục tiêu: tổng ôn N3 trong ~2 tháng bằng cách **làm đề → sai ở
 | **Thi thử** | *Strict* (có giờ, tự nộp khi hết giờ): đề đầy đủ 3 phần (30 + 70 + 40 phút) hoặc từng phần. *Normal* (không giờ, thoát/làm tiếp bất cứ lúc nào): từng phần. Nguồn đề: 45 bộ đề thật từ các trang luyện thi, hoặc đề ngẫu nhiên ghép đúng tỉ lệ 問題 của JLPT N3 (ưu tiên câu chưa làm / hay sai) |
 | **Luyện nhanh** | Chọn dạng bài (問題1–7, nghe), 10/20/30 câu hoặc 1–3 đoạn đọc; chữa ngay từng câu; phím 1–4 và Enter |
 | **Chữa bài** | Mỗi câu: đáp án đúng/sai, giải thích từng lựa chọn (moji), giải thích mẫu ngữ pháp + dịch cả câu (bunpo), dịch cả đoạn (dokkai), script + câu then chốt (choukai); nút **☆ Lưu Xem sau**, **Ghi chú**, **Học lại** (ngữ pháp / từ vựng / kanji liên quan) |
+| **Từ vựng** | Flashcard tự thêm: làm đề sai từ nào thì thêm từ đó (từ, cách đọc, nghĩa, ví dụ, ghi chú; gõ từ có trong từ điển N3 thì tự điền cách đọc + nghĩa; dán nhiều dòng một lúc). Từ mới ôn ngay hôm nay, rồi theo lịch 1 → 3 → 7 → 14 → 30 → 60 ngày (Quên / Khó / Nhớ / Dễ, phím 1–4); thẻ quên quay lại trong phiên đến khi nhớ; thêm lại từ đã học = ôn lại từ đầu. Mặt trước Từ → nghĩa / Nghĩa → từ / Trộn, tuỳ chọn gõ cách đọc trước khi lật (luyện 問題1). Luyện thêm (hay quên / ngẫu nhiên / đang lọc) không đổi lịch |
 | **Xem sau** | SRS: câu bạn gắn cờ hoặc làm sai, lặp lại 1 → 3 → 7 → 14 → 30 → 60 ngày; đánh giá Quên / Khó / Nhớ / Dễ |
 | **Tiến độ** | Biểu đồ 30 ngày, độ chính xác theo phần và theo dạng bài, điểm thi thử theo thời gian, lịch sử, ước tính điểm JLPT |
 | **Ngữ pháp** | 422 mẫu gom từ 3.103 câu bunpo (công thức, ý nghĩa, giải thích, ví dụ từ đề). Học thẻ Nhớ/Quên: thẻ quên quay lại trong phiên và ôn theo lịch 1 → 3 → 7 → 14 → 30 → 60 ngày. Tab **★ Đề thi chính thức**: 189 mẫu đã ra trong 28 đề JLPT N3 thật (xếp theo số đề xuất hiện), có học thẻ riêng, bài kiểm tra trắc nghiệm kiểu Quizlet và trò ghép cặp |
@@ -32,7 +33,7 @@ js/srs.js               # lịch lặp lại
 js/data.js              # tải bank/exams/refs, ghép đề, tìm tra cứu liên quan
 js/question.js          # render câu hỏi / đoạn văn / giải thích / hành động
 js/charts.js            # biểu đồ SVG thuần
-js/pages/*.js           # home, test, drill, review, progress, grammar, redup (từ láy), ref, settings
+js/pages/*.js           # home, test, drill, review, vocab (flashcard từ vựng), progress, grammar, redup (từ láy), ref, settings
 data/bank/<section>.json  # ngân hàng câu hỏi đã lọc trùng (moji, bunpo, dokkai, choukai)
 data/exams.json           # các bộ đề thật
 data/ref/*.json           # từ vựng / kanji / ngữ pháp N3
