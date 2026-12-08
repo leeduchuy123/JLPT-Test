@@ -1,7 +1,7 @@
 /* ---------- Home: hôm nay làm gì ---------- */
 import { esc, pct, daysBetween, fmtDate, fmtDuration } from '../util.js';
 import * as store from '../store.js';
-import { SECTIONS, TYPES, PAPERS, bankStats, typeLabel, getQ } from '../data.js';
+import { SECTIONS, PAPERS, bankStats } from '../data.js';
 import { loadIndex, trackStatus, TRACK_SHORT } from '../study.js';
 
 export async function render(app) {
@@ -10,23 +10,11 @@ export async function render(app) {
   const examTs = new Date(set.examDate + 'T09:00:00').getTime();
   const daysLeft = daysBetween(Date.now(), examTs);
   const today = store.todayStats();
-  const due = store.dueCards();
   const sessions = store.listSessions();
   const stats = bankStats();
   const streak = store.streak();
 
-  // weakest types (>=5 attempts)
-  const byType = {};
-  for (const [qid, st] of Object.entries(s.stats)) {
-    const q = getQ(qid);
-    if (!q) continue;
-    const t = byType[q.type] || (byType[q.type] = { n: 0, c: 0 });
-    t.n += st.n; t.c += st.c;
-  }
-  const weak = Object.entries(byType).filter(([, v]) => v.n >= 5).map(([t, v]) => ({ t, p: pct(v.c, v.n), n: v.n }))
-    .sort((a, b) => a.p - b.p).slice(0, 3);
-
-  const recent = s.history.slice(0, 3);
+  const recent = s.history.filter(h => h.kind !== 'drill').slice(0, 3);
   const goal = set.dailyGoal || 20;
   const goalPct = Math.min(100, pct(today.answered, goal));
 
@@ -60,29 +48,18 @@ export async function render(app) {
 
     ${studyCard}
 
-    <div class="grid mt">
-      <a class="card" href="#/review">
-        <h2>⟳ Xem sau ${due.length ? `<span class="pill bad">${due.length} câu đến hạn</span>` : ''}</h2>
-        <p class="muted">${due.length ? `Ôn lại ${due.length} câu đã lưu / làm sai. Mất khoảng ${Math.ceil(due.length * 0.75)} phút.` : `Không có câu nào đến hạn. Tổng ${Object.keys(s.srs).length} câu trong lịch ôn.`}</p>
-      </a>
-      <a class="card" href="#/drill">
-        <h2>⚡ Luyện nhanh</h2>
-        <p class="muted">10–30 câu, chữa ngay từng câu. Hợp khi chỉ có vài phút.</p>
-        ${weak.length ? `<p class="small">Yếu nhất: ${weak.map(w => `<a href="#/drill?type=${w.t}">${esc(typeLabel(w.t))} ${w.p}%</a>`).join(' · ')}</p>` : ''}
-      </a>
-      <a class="card" href="#/test">
-        <h2>📝 Thi thử</h2>
-        <p class="muted">Đề đầy đủ có giờ như thi thật, hoặc từng phần không giờ.</p>
-      </a>
-    </div>
+    <a class="card mt" href="#/test">
+      <h2>📝 Thi thử</h2>
+      <p class="muted">Đề đầy đủ có giờ như thi thật, hoặc từng phần không giờ.</p>
+    </a>
 
     <div class="grid-2 mt">
       <div class="card">
         <div class="card-title"><h2>Kết quả gần đây</h2><a class="small" href="#/progress">Xem tiến độ →</a></div>
         ${recent.length ? `<table class="tbl"><tbody>${recent.map(h => `
-          <tr><td><a href="#/test/result/${esc(h.id)}">${esc(h.title)}</a><div class="small muted">${fmtDate(h.t, true)} · ${h.mode === 'strict' ? 'có giờ' : h.mode === 'drill' ? 'luyện nhanh' : 'không giờ'}</div></td>
+          <tr><td><a href="#/test/result/${esc(h.id)}">${esc(h.title)}</a><div class="small muted">${fmtDate(h.t, true)} · ${h.mode === 'strict' ? 'có giờ' : 'không giờ'}</div></td>
           <td class="num"><b>${pct(h.score.correct, h.score.total)}%</b><div class="small muted">${h.score.correct}/${h.score.total}</div></td></tr>`).join('')}</tbody></table>`
-          : '<p class="empty">Chưa có bài nào. Bắt đầu với một bài Luyện nhanh 10 câu nhé.</p>'}
+          : '<p class="empty">Chưa có kết quả nào.</p>'}
       </div>
       <div class="card">
         <div class="card-title"><h2>Ngân hàng câu hỏi</h2><a class="small" href="#/settings">Chi tiết →</a></div>
@@ -91,16 +68,6 @@ export async function render(app) {
           <tr><th>Tổng</th><th class="num">${stats.total.toLocaleString('vi')}</th></tr>
         </tbody></table>
       </div>
-    </div>
-
-    <div class="card mt">
-      <h2>Cách dùng hiệu quả trong ${daysLeft > 0 ? daysLeft : 60} ngày</h2>
-      <ol style="margin:0 0 0 1.2rem;padding:0">
-        <li><b>Mỗi ngày</b>: xử lý hết "Xem sau" (5–10 phút), rồi 1 bài Luyện nhanh ở phần yếu nhất.</li>
-        <li><b>Khi sai</b>: đọc giải thích, bấm "Học lại" để xem từ vựng/ngữ pháp liên quan. Câu sai tự vào lịch ôn (1 → 3 → 7 → 14 → 30 ngày).</li>
-        <li><b>Cuối tuần</b>: 1 đề thi thử có giờ (đủ 3 phần, ~140 phút) để quen áp lực thời gian.</li>
-        <li><b>Đọc hiểu</b>: làm 1–2 đoạn/ngày ở chế độ không giờ, đọc bản dịch ngay sau khi làm xong.</li>
-      </ol>
     </div>`;
 }
 

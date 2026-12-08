@@ -316,7 +316,6 @@ async function resultPage(app, id) {
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dạng</th><th class="num">Đúng</th><th style="width:40%">Tỉ lệ</th></tr></thead><tbody>
         ${types.map(([t, v]) => { const p = pct(v.c, v.n); return `<tr><td>${esc(typeLabel(t))}</td><td class="num">${v.c}/${v.n}</td><td><div class="meter ${p >= 75 ? 'good' : p >= 55 ? 'warn' : 'bad'}"><i style="width:${p}%"></i></div></td></tr>`; }).join('')}
       </tbody></table></div>
-      ${types.filter(([, v]) => v.n >= 3 && pct(v.c, v.n) < 60).length ? `<p class="small mt" style="margin-bottom:0">Nên luyện thêm: ${types.filter(([, v]) => v.n >= 3 && pct(v.c, v.n) < 60).map(([t]) => `<a href="#/drill?type=${t}">${esc(typeLabel(t))}</a>`).join(' · ')}</p>` : ''}
     </div>
 
     <h2 class="mt">Chữa bài</h2>
@@ -324,7 +323,6 @@ async function resultPage(app, id) {
       <button class="btn btn-sm active" data-f="all">Tất cả (${h.score.total})</button>
       <button class="btn btn-sm" data-f="wrong">Sai (${h.score.total - h.score.correct})</button>
       <button class="btn btn-sm" data-f="right">Đúng (${h.score.correct})</button>
-      <button class="btn btn-sm" data-f="flag">Đã lưu Xem sau</button>
     </div>
     <div id="list"></div>`;
 
@@ -346,7 +344,6 @@ async function resultPage(app, id) {
           const ok = p.answers[qid] === q.answer;
           if (filter === 'wrong') return !ok;
           if (filter === 'right') return ok;
-          if (filter === 'flag') return store.isFlagged(qid);
           return true;
         });
         if (!keep.length) continue;

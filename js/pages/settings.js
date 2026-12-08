@@ -17,13 +17,13 @@ export async function render(app) {
     <h1>Cài đặt</h1>
     <div class="card" id="transfer">
       <h2>Chuyển tiến độ sang máy khác</h2>
-      <p class="small muted">Một file JSON chứa <b>tất cả</b>: kết quả từng câu, "Xem sau" cùng lịch ôn lặp lại, ghi chú, lịch sử thi thử, bài đang làm dở, số câu mỗi ngày, cài đặt.</p>
+      <p class="small muted">Một file JSON chứa <b>tất cả</b>: kết quả từng câu, ghi chú, lịch sử thi thử, bài đang làm dở, tiến độ Học N2, số câu mỗi ngày và cài đặt.</p>
       <ol class="small">
         <li>Máy đang dùng: bấm <b>Xuất file tiến độ</b> → file được tải về.</li>
         <li>Gửi file sang máy kia (Zalo, email, USB, Google Drive…).</li>
         <li>Máy kia: mở trang này → <b>Nhập file tiến độ</b> → chọn <b>Gộp</b>.</li>
       </ol>
-      <p class="small">Máy này: ${mine.answered.toLocaleString('vi')} câu đã làm · ${mine.srs} câu "Xem sau" · ${mine.gcards} thẻ ngữ pháp · ${mine.wcards || 0} thẻ từ láy · ${mine.notes} ghi chú · ${mine.tests} bài thi · ${mine.study || 0} buổi học N2.
+      <p class="small">Máy này: ${mine.answered.toLocaleString('vi')} câu đã làm · ${mine.notes} ghi chú · ${mine.tests} bài thi · ${mine.study || 0} buổi học N2.
         <span class="muted" id="last-exp">${lastExp ? `Lần xuất gần nhất: ${fmtDate(lastExp, true)}.` : 'Chưa xuất file lần nào.'}</span></p>
       <div class="row">
         <button class="btn btn-primary" id="export">⬇ Xuất file tiến độ</button>
@@ -40,7 +40,6 @@ export async function render(app) {
       <h2>Học tập</h2>
       <label class="field"><span>Ngày thi</span><input class="input" type="date" id="examDate" value="${esc(s.examDate)}" style="max-width:220px"></label>
       <label class="field"><span>Mục tiêu mỗi ngày (số câu)</span><input class="input" type="number" min="5" max="200" id="dailyGoal" value="${s.dailyGoal}" style="max-width:220px"></label>
-      <label class="check"><input type="checkbox" id="autoSrs" ${s.autoSrsWrong ? 'checked' : ''}> Câu làm sai tự động vào "Xem sau" (ôn lại ngày mai → 3 → 7 → 14 → 30 → 60 ngày)</label>
     </div>
     <details class="card" ${sync.enabled() ? 'open' : ''}>
       <summary><b>Nâng cao:</b> đồng bộ tự động qua máy chủ <span class="small muted">(cần tự cài Vercel + Upstash; không bắt buộc)</span></summary>
@@ -48,7 +47,7 @@ export async function render(app) {
     </details>
     <div class="card">
       <h2>Xoá dữ liệu</h2>
-      <p class="small muted">Xoá mọi kết quả, lịch ôn, ghi chú trên máy này. Nên xuất file tiến độ trước.</p>
+      <p class="small muted">Xoá mọi kết quả, tiến độ học và ghi chú trên máy này. Nên xuất file tiến độ trước.</p>
       <button class="btn btn-danger" id="reset">Xoá toàn bộ tiến độ</button>
     </div>
     <div class="card">
@@ -64,7 +63,6 @@ export async function render(app) {
 
   $$('[data-theme]', app).forEach(b => b.onclick = () => { store.setSetting('theme', b.dataset.theme); applyTheme(); $$('[data-theme]', app).forEach(x => x.classList.toggle('active', x === b)); });
   $('#showSrc', app).onchange = (e) => store.setSetting('showSourceExplain', e.target.checked);
-  $('#autoSrs', app).onchange = (e) => store.setSetting('autoSrsWrong', e.target.checked);
   $('#examDate', app).onchange = (e) => { if (e.target.value) { store.setSetting('examDate', e.target.value); toast('Đã lưu ngày thi'); } };
   $('#dailyGoal', app).onchange = (e) => { const v = Math.max(5, Math.min(200, Number(e.target.value) || 20)); store.setSetting('dailyGoal', v); e.target.value = v; };
   $('#export', app).onclick = () => {
@@ -87,12 +85,12 @@ export async function render(app) {
       if (mode === 'merge') store.mergeImport(obj); else store.importState(obj);
       store.migrateAliases(bankAliases(), (id) => !!getQ(id) && getQ(id).id === id);
       toast(mode === 'merge' ? 'Đã gộp tiến độ từ file' : 'Đã thay bằng tiến độ trong file', 3000);
-      applyTheme(); render(app); document.dispatchEvent(new CustomEvent('srs-changed'));
+      applyTheme(); render(app);
     } catch (err) { toast('Không nhập được: ' + err.message, 4000); }
   };
   $('#reset', app).onclick = async () => {
-    if (await confirmDialog({ title: 'Xoá toàn bộ tiến độ?', body: `<p>Mọi kết quả, lịch ôn, ghi chú sẽ bị xoá. Hãy xuất file sao lưu trước nếu cần.</p>${ALL_DEVICES()}`, ok: 'Xoá hết', danger: true })) {
-      store.resetAll(); applyTheme(); toast('Đã xoá'); render(app); document.dispatchEvent(new CustomEvent('srs-changed'));
+    if (await confirmDialog({ title: 'Xoá toàn bộ tiến độ?', body: `<p>Mọi kết quả, tiến độ học và ghi chú sẽ bị xoá. Hãy xuất file sao lưu trước nếu cần.</p>${ALL_DEVICES()}`, ok: 'Xoá hết', danger: true })) {
+      store.resetAll(); applyTheme(); toast('Đã xoá'); render(app);
     }
   };
 
@@ -103,7 +101,7 @@ export async function render(app) {
 
 /** Hỏi cách nhập file: 'merge' | 'replace' | null (huỷ). */
 function importDialog(name, fs, mine) {
-  const line = (s) => `${s.answered.toLocaleString('vi')} câu đã làm · ${s.srs} câu "Xem sau" · ${s.gcards} thẻ ngữ pháp · ${s.wcards || 0} thẻ từ láy · ${s.notes} ghi chú · ${s.tests} bài thi · ${s.study || 0} buổi học N2 · ${s.days} ngày học`;
+  const line = (s) => `${s.answered.toLocaleString('vi')} câu đã làm · ${s.notes} ghi chú · ${s.tests} bài thi · ${s.study || 0} buổi học N2 · ${s.days} ngày học`;
   const { el, close } = modal(`
     <h3>Nhập file tiến độ</h3>
     <p class="small"><b>${esc(name)}</b>${fs.exportedAt ? ` · xuất lúc ${fmtDate(fs.exportedAt, true)}` : ''}</p>
@@ -139,7 +137,7 @@ function drawSync(app) {
 
   if (!st.enabled || st.needPass) {
     el.innerHTML = `${head}
-      <p class="small muted">Lưu tiến độ, "Xem sau", ghi chú lên máy chủ để học tiếp trên điện thoại hoặc máy khác.
+      <p class="small muted">Lưu tiến độ và ghi chú lên máy chủ để học tiếp trên điện thoại hoặc máy khác.
         Nhập mật khẩu đồng bộ (biến <code>SYNC_PASSWORD</code> đặt trên Vercel) ở mỗi máy.
         Dữ liệu trên máy này được <b>gộp</b> với dữ liệu đã có trên máy chủ, không ghi đè.</p>
       ${st.needPass ? `<p class="small" style="color:var(--bad)">⚠ ${esc(st.error || 'Mật khẩu không còn đúng')}. Hãy nhập lại.</p>` : ''}
@@ -158,7 +156,6 @@ function drawSync(app) {
         await sync.enable($('#sync-pass', el).value);
         toast('Đã bật đồng bộ');
         render(app);
-        document.dispatchEvent(new CustomEvent('srs-changed'));
       } catch (err) {
         msg.style.color = 'var(--bad)'; msg.textContent = err.message;
         btn.disabled = false;

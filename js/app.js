@@ -8,11 +8,7 @@ const pages = {
   '/': () => import('./pages/home.js'),
   '/study': () => import('./pages/study.js'),
   '/test': () => import('./pages/test.js'),
-  '/drill': () => import('./pages/drill.js'),
-  '/review': () => import('./pages/review.js'),
   '/progress': () => import('./pages/progress.js'),
-  '/grammar': () => import('./pages/grammar.js'),
-  '/redup': () => import('./pages/redup.js'),
   '/ref': () => import('./pages/ref.js'),
   '/settings': () => import('./pages/settings.js'),
 };
@@ -57,19 +53,6 @@ async function render(keepScroll = false) {
     app.innerHTML = `<div class="card"><h2>Có lỗi xảy ra</h2><p>${esc(err.message)}</p><a class="btn" href="#/">Về trang chủ</a></div>`;
   }
   if (!keepScroll && !route.params.keepScroll) window.scrollTo({ top: 0 });
-  updateNavBadge();
-}
-
-export function updateNavBadge() {
-  const n = store.dueCards().length;
-  const el = $('#nav-due');
-  if (!el) return;
-  el.textContent = n;
-  el.hidden = n === 0;
-  const g = $('#nav-gdue');
-  if (g) { const m = store.dueGrammar().length; g.textContent = m; g.hidden = m === 0; }
-  const w = $('#nav-wdue');
-  if (w) { const m = store.dueWords().length; w.textContent = m; w.hidden = m === 0; }
 }
 
 /* ----- footer: trạng thái lưu / đồng bộ ----- */
@@ -100,13 +83,9 @@ applyTheme();
 updateFooter();
 window.addEventListener('hashchange', () => render());
 if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', () => render()); else render();
-document.addEventListener('srs-changed', updateNavBadge);
-document.addEventListener('gcards-changed', updateNavBadge);
-document.addEventListener('wcards-changed', updateNavBadge);
 document.addEventListener('sync-status', updateFooter);
 document.addEventListener('sync-applied', () => {
   // dữ liệu từ máy khác vừa về: vẽ lại các trang chỉ-xem; trang đang làm bài thì giữ nguyên
-  updateNavBadge();
   if (['/', '/progress'].includes(parseRoute().base)) render(true);
 });
 window.addEventListener('beforeunload', () => store.save(true));
